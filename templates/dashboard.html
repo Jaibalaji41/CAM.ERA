@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}CAM.ERA - Event Dashboard{% endblock %}
+{% block head %}
+<meta http-equiv="refresh" content="5">
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="nav">
+        <div style="display: flex; align-items: center; gap: 0.8rem;">
+            <a href="/" class="brand-container" style="text-decoration: none; margin-bottom: 0;">
+                <svg width="32" height="32" viewBox="0 0 100 100" style="vertical-align: middle;">
+                    <circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#333" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="35" fill="none" stroke="#222" stroke-width="4"/>
+                    <circle cx="50" cy="50" r="28" fill="#0d1b2a"/>
+                    <path d="M 30 30 A 25 25 0 0 1 70 30 A 28 28 0 0 0 30 30" fill="rgba(0, 200, 255, 0.3)"/>
+                    <circle cx="40" cy="40" r="6" fill="rgba(255, 255, 255, 0.6)"/>
+                    <circle cx="50" cy="50" r="14" fill="#000"/>
+                    <circle cx="50" cy="50" r="8" fill="#001a33"/>
+                </svg>
+                <div class="brand-nav-title">CAM<span class="brand-gradient">.ERA</span></div>
+            </a>
+            <span style="font-weight: 400; font-size: 1rem; color: var(--text-secondary); margin-left: 0.5rem;">| Event Dashboard</span>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <button class="theme-btn" onclick="toggleTheme()" style="margin-right: 1rem;">☀ Light Mode</button>
+            <a href="/analytics" style="color: var(--accent); text-decoration: none; font-weight: 500;">Analytics</a>
+            <a href="/prediction" style="color: var(--accent); text-decoration: none; font-weight: 500;">Prediction</a>
+            <a href="/videos" style="color: var(--accent); text-decoration: none; font-weight: 500;">Videos</a>
+            <a href="/logout" style="color: #ff7b72; text-decoration: none; font-weight: 500; margin-left: 1rem;">Logout</a>
+        </div>
+    </div>
+    
+    <div class="card" style="margin-bottom: 2rem; margin-top: 1rem;">
+        <h3 style="margin-top: 0; color: var(--text);">Filter Dashboard</h3>
+        <form method="GET" action="/dashboard" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                <label for="start_time" style="font-size: 0.9rem; color: var(--text-secondary);">Start Time</label>
+                <input type="datetime-local" name="start_time" id="start_time" value="{{ request.args.get('start_time', '') }}" style="padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg); color: var(--text);">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                <label for="end_time" style="font-size: 0.9rem; color: var(--text-secondary);">End Time</label>
+                <input type="datetime-local" name="end_time" id="end_time" value="{{ request.args.get('end_time', '') }}" style="padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg); color: var(--text);">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                <label for="min_count" style="font-size: 0.9rem; color: var(--text-secondary);">Min Crowd Count</label>
+                <input type="number" name="min_count" id="min_count" min="0" value="{{ request.args.get('min_count', '') }}" style="padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg); color: var(--text); width: 140px;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                <label for="max_count" style="font-size: 0.9rem; color: var(--text-secondary);">Max Crowd Count</label>
+                <input type="number" name="max_count" id="max_count" min="0" value="{{ request.args.get('max_count', '') }}" style="padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg); color: var(--text); width: 140px;">
+            </div>
+            <button type="submit" class="btn" style="padding: 0.5rem 1rem;">Apply Filter</button>
+            <a href="/dashboard" class="btn" style="padding: 0.5rem 1rem; background: var(--bg-hover); color: var(--text); text-decoration: none; text-align: center; border: 1px solid var(--border-color);">Clear Filters</a>
+        </form>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Time</th>
+                <th>People Count</th>
+                <th>Crowd Level</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            <tr {% if event[3] == 'High' %}style="background: rgba(255, 123, 114, 0.1);"{% endif %}>
+                <td>{{ event[0] }}</td>
+                <td>{{ event[1] }}</td>
+                <td>{{ event[2] }}</td>
+                <td>
+                    {% if event[3] == 'High' %}
+                    <span style="color: #ff7b72; font-weight: bold;">⚠ High Crowd Detected</span>
+                    {% elif event[3] == 'Moderate' %}
+                    <span style="color: #f0883e;">Moderate</span>
+                    {% else %}
+                    <span style="color: #56d364;">Safe</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: #8b949e; padding: 3rem 1rem;">No crowd events recorded.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="margin-top: 2rem; padding-bottom: 2rem; text-align: center;">
+        <form method="POST" action="/clear_dashboard_data" onsubmit="return confirm('Are you sure you want to clear all dashboard records?');">
+            <button type="submit" class="btn" style="background: #ff7b72; color: white; border: none; padding: 0.8rem 1.5rem; font-weight: bold; cursor: pointer; border-radius: 6px;">Clear Dashboard Data</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

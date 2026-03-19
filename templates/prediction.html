@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}CAM.ERA - Crowd Prediction{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 900px;">
+    <div class="nav">
+        <div style="display: flex; align-items: center; gap: 0.8rem;">
+            <a href="/" class="brand-container" style="text-decoration: none; margin-bottom: 0;">
+                <svg width="32" height="32" viewBox="0 0 100 100" style="vertical-align: middle;">
+                    <circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#333" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="35" fill="none" stroke="#222" stroke-width="4"/>
+                    <circle cx="50" cy="50" r="28" fill="#0d1b2a"/>
+                    <path d="M 30 30 A 25 25 0 0 1 70 30 A 28 28 0 0 0 30 30" fill="rgba(0, 200, 255, 0.3)"/>
+                    <circle cx="40" cy="40" r="6" fill="rgba(255, 255, 255, 0.6)"/>
+                    <circle cx="50" cy="50" r="14" fill="#000"/>
+                    <circle cx="50" cy="50" r="8" fill="#001a33"/>
+                </svg>
+                <div class="brand-nav-title">CAM<span class="brand-gradient">.ERA</span></div>
+            </a>
+            <span style="font-weight: 400; font-size: 1rem; color: var(--text-secondary); margin-left: 0.5rem;">| AI Prediction</span>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <button class="theme-btn" onclick="toggleTheme()" style="margin-right: 1rem;">☀ Light Mode</button>
+            <a href="/dashboard" style="color: var(--accent); text-decoration: none; font-weight: 500;">Dashboard</a>
+            <a href="/analytics" style="color: var(--accent); text-decoration: none; font-weight: 500;">Analytics</a>
+            <a href="/prediction" style="color: var(--text-color); font-weight: 700; text-decoration: none;">Prediction</a>
+            <a href="/videos" style="color: var(--accent); text-decoration: none; font-weight: 500;">Videos</a>
+            <a href="/logout" style="color: #ff7b72; text-decoration: none; font-weight: 500; margin-left: 1rem;">Logout</a>
+        </div>
+    </div>
+
+    <!-- Prediction Summary -->
+    <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+        <div class="card" style="padding: 1.5rem 1rem; gap: 0.5rem; flex-direction: column;">
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">Predicted Crowd Count</div>
+            <div style="font-size: 2.5rem; font-weight: 700; color: #fff;">{{ result.pred }}</div>
+        </div>
+        <div class="card" style="padding: 1.5rem 1rem; gap: 0.5rem; flex-direction: column;">
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">Prediction Confidence</div>
+            <div style="font-size: 2.5rem; font-weight: 700; color: #58a6ff;">{{ result.confidence }}</div>
+        </div>
+        <div class="card" style="padding: 1.5rem 1rem; gap: 0.5rem; flex-direction: column;">
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">Crowd Risk Level</div>
+            <div style="font-size: 2.5rem; font-weight: 700; color: {% if result.risk_level == 'High' %}#ff7b72{% elif result.risk_level == 'Moderate' %}#f0883e{% else %}#56d364{% endif %};">{{ result.risk_level|upper }}</div>
+        </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- Prediction Graph -->
+        <div class="card" style="padding: 1.5rem; display: block;">
+            <h3 style="margin-top: 0; color: var(--text-color);">Time vs Crowd Count</h3>
+            <img src="data:image/png;base64,{{ result.graph }}" alt="Prediction Graph" style="width: 100%; border-radius: 8px;">
+        </div>
+
+        <div>
+            <!-- Future Predictions -->
+            <div class="card" style="padding: 1.5rem; gap: 0.5rem; flex-direction: column; align-items: flex-start; margin-bottom: 1.5rem;">
+                <h3 style="margin-top: 0; margin-bottom: 1rem; color: var(--text-color); align-self: center;">Future Predictions</h3>
+                <div style="width: 100%; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-secondary);">Next 1 minute</span>
+                    <span style="font-weight: 600; color: #fff;">&rarr; {{ result.future['1m'] }} people</span>
+                </div>
+                <div style="width: 100%; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-secondary);">Next 5 minutes</span>
+                    <span style="font-weight: 600; color: #fff;">&rarr; {{ result.future['5m'] }} people</span>
+                </div>
+                <div style="width: 100%; display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Next 10 minutes</span>
+                    <span style="font-weight: 600; color: #fff;">&rarr; {{ result.future['10m'] }} people</span>
+                </div>
+            </div>
+
+            <!-- Prediction Insights -->
+            <div class="card" style="padding: 1.5rem; gap: 0.5rem; flex-direction: column; align-items: flex-start;">
+                <h3 style="margin-top: 0; margin-bottom: 1rem; color: var(--text-color); align-self: center;">Prediction Insights</h3>
+                <div style="width: 100%; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-secondary);">Average Crowd Today</span>
+                    <span style="font-weight: 600; color: #fff;">{{ result.insights.avg_today }}</span>
+                </div>
+                <div style="width: 100%; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-secondary);">Predicted Peak Crowd</span>
+                    <span style="font-weight: 600; color: #fff;">{{ result.insights.predicted_peak }}</span>
+                </div>
+                <div style="width: 100%; display: flex; flex-direction: column; gap: 0.3rem;">
+                    <span style="color: var(--text-secondary);">Most Crowded Time Period</span>
+                    <span style="font-weight: 600; color: #58a6ff; font-size: 0.95rem;">{{ result.insights.most_crowded_time }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

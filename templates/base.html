@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% block content %}{% endblock %}
+    
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                localStorage.setItem('theme', 'dark');
+                document.querySelectorAll('.theme-btn').forEach(btn => btn.innerHTML = '☀ Light Mode');
+            } else {
+                body.classList.add('light-mode');
+                localStorage.setItem('theme', 'light');
+                document.querySelectorAll('.theme-btn').forEach(btn => btn.innerHTML = '🌙 Dark Mode');
+            }
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            if (localStorage.getItem('theme') === 'light') {
+                document.body.classList.add('light-mode');
+                document.querySelectorAll('.theme-btn').forEach(btn => btn.innerHTML = '🌙 Dark Mode');
+            } else {
+                document.querySelectorAll('.theme-btn').forEach(btn => btn.innerHTML = '☀ Light Mode');
+            }
+        });
+    </script>
+</body>
+</html>

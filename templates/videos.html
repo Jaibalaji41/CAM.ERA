@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}CAM.ERA - Videos{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1000px;">
+    <div class="nav">
+        <div style="display: flex; align-items: center; gap: 0.8rem;">
+            <a href="/" class="brand-container" style="text-decoration: none; margin-bottom: 0;">
+                <svg width="32" height="32" viewBox="0 0 100 100" style="vertical-align: middle;">
+                    <circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#333" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="35" fill="none" stroke="#222" stroke-width="4"/>
+                    <circle cx="50" cy="50" r="28" fill="#0d1b2a"/>
+                    <path d="M 30 30 A 25 25 0 0 1 70 30 A 28 28 0 0 0 30 30" fill="rgba(0, 200, 255, 0.3)"/>
+                    <circle cx="40" cy="40" r="6" fill="rgba(255, 255, 255, 0.6)"/>
+                    <circle cx="50" cy="50" r="14" fill="#000"/>
+                    <circle cx="50" cy="50" r="8" fill="#001a33"/>
+                </svg>
+                <div class="brand-nav-title">CAM<span class="brand-gradient">.ERA</span></div>
+            </a>
+            <span style="font-weight: 400; font-size: 1rem; color: var(--text-secondary); margin-left: 0.5rem;">| Videos</span>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <button class="theme-btn" onclick="toggleTheme()" style="margin-right: 1rem;">☀ Light Mode</button>
+            <a href="/dashboard" style="color: var(--accent); text-decoration: none; font-weight: 500;">Dashboard</a>
+            <a href="/analytics" style="color: var(--accent); text-decoration: none; font-weight: 500;">Analytics</a>
+            <a href="/prediction" style="color: var(--accent); text-decoration: none; font-weight: 500;">Prediction</a>
+            <a href="/videos" style="color: var(--text-color); font-weight: 700; text-decoration: none;">Videos</a>
+            <a href="/logout" style="color: #ff7b72; text-decoration: none; font-weight: 500; margin-left: 1rem;">Logout</a>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 style="margin: 0; color: #ff7b72;">Crowd Alert Videos</h3>
+        <form action="/clear_videos" method="post" style="margin: 0;" onsubmit="return confirm('Are you sure you want to clear all alert videos?');">
+            <button class="btn" type="submit" style="background: rgba(255, 123, 114, 0.2); color: #ff7b72; border: 1px solid rgba(255, 123, 114, 0.5); padding: 0.5rem 1rem; border-radius: 6px;">Clear All Videos</button>
+        </form>
+    </div>
+
+    <div style="background: rgba(0,0,0,0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 3rem; border: 1px solid rgba(255, 123, 114, 0.2);">
+        {% if video_files %}
+        <div class="grid" style="grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+            {% for video in video_files %}
+            <div class="card" style="padding: 1rem; text-align: center; display: block;">
+                <!-- Extract timestamp formatted visually: alert_2026_03_13_19_34_20.mp4 -->
+                <div style="margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #ff7b72; font-size: 0.9rem; font-weight: bold;">▶ {{ video[6:10] }}-{{ video[11:13] }}-{{ video[14:16] }} {{ video[17:19] }}:{{ video[20:22] }}:{{ video[23:25] }}</span>
+                    <form action="/delete_video/{{ video }}" method="post" style="margin: 0;">
+                        <button type="submit" class="btn" style="background: transparent; color: #ff7b72; border: 1px solid #ff7b72; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">Delete</button>
+                    </form>
+                </div>
+                
+                <video width="100%" controls style="border-radius: 8px; border: 1px solid var(--border); margin-bottom: 0.5rem;">
+                    <source src="/static/videos/{{ video }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+                    <span style="font-size: 0.8rem; color: var(--text-secondary);">Video File: {{ video }}</span>
+                    <a href="{{ url_for('static', filename='videos/' + video) }}" download="{{ video }}" style="color: #58a6ff; text-decoration: none; font-size: 0.9rem;">Download Output</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <p style="text-align: center; margin-top: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">Note: The system automatically deletes older videos to maintain storage efficiency (Max 4 videos stored simultaneously).</p>
+        {% else %}
+        <p style="color: #8b949e; text-align: center; margin: 0; padding: 2rem;">No alert videos recorded yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

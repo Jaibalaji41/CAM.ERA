@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}CAM.ERA - Live Camera{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="nav">
+        <div style="display: flex; align-items: center; gap: 0.8rem;">
+            <a href="/" class="brand-container" style="text-decoration: none; margin-bottom: 0;">
+                <svg width="32" height="32" viewBox="0 0 100 100" style="vertical-align: middle;">
+                    <circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#333" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="35" fill="none" stroke="#222" stroke-width="4"/>
+                    <circle cx="50" cy="50" r="28" fill="#0d1b2a"/>
+                    <path d="M 30 30 A 25 25 0 0 1 70 30 A 28 28 0 0 0 30 30" fill="rgba(0, 200, 255, 0.3)"/>
+                    <circle cx="40" cy="40" r="6" fill="rgba(255, 255, 255, 0.6)"/>
+                    <circle cx="50" cy="50" r="14" fill="#000"/>
+                    <circle cx="50" cy="50" r="8" fill="#001a33"/>
+                </svg>
+                <div class="brand-nav-title">CAM<span class="brand-gradient">.ERA</span></div>
+            </a>
+            <span style="font-weight: 400; font-size: 1rem; color: var(--text-secondary); margin-left: 0.5rem;">| Live Monitoring</span>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <button class="theme-btn" onclick="toggleTheme()" style="margin-right: 1rem;">☀ Light Mode</button>
+            <a href="/logout" style="color: #ff7b72; text-decoration: none; font-weight: 500;">Logout</a>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px; border: 1px solid var(--border);">
+        <div style="font-weight: 500; color: var(--text-color);">Select Camera:</div>
+        <select id="camera-select" onchange="changeCamera()" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 6px; color: var(--text-color); padding: 0.5rem; outline: none;">
+            <option value="1" style="color: black;">Camera 1 - Entrance</option>
+            <option value="2" style="color: black;">Camera 2 - Waiting Area</option>
+            <option value="3" style="color: black;">Camera 3 - Exit Gate</option>
+        </select>
+    </div>
+
+    <div class="video-container">
+        <img id="video-stream" src="/video_feed" alt="Live Video Feed">
+    </div>
+
+    <script>
+        function changeCamera() {
+            const cam = document.getElementById('camera-select').value;
+            const video = document.getElementById('video-stream');
+            video.src = '/video_feed?cam=' + cam;
+            
+            // Also update local storage so analytics dashboard knows the selected camera
+            localStorage.setItem('selected_camera', cam);
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            const cam = localStorage.getItem('selected_camera') || '1';
+            document.getElementById('camera-select').value = cam;
+            document.getElementById('video-stream').src = '/video_feed?cam=' + cam;
+        });
+    </script>
+</div>
+{% endblock %}

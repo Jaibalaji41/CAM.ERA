@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Register - CAM.ERA{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 500px; margin-top: 5vh;">
+    <div class="nav" style="border-bottom: none; margin-bottom: 1rem; padding-bottom: 0;">
+        <a href="/" class="back-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Home
+        </a>
+        <button class="theme-btn" onclick="toggleTheme()">☀ Light Mode</button>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 2rem;">
+        <div class="brand-container">
+            <svg width="48" height="48" viewBox="0 0 100 100" style="vertical-align: middle;">
+                <circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#333" stroke-width="2"/>
+                <circle cx="50" cy="50" r="35" fill="none" stroke="#222" stroke-width="4"/>
+                <circle cx="50" cy="50" r="28" fill="#0d1b2a"/>
+                <path d="M 30 30 A 25 25 0 0 1 70 30 A 28 28 0 0 0 30 30" fill="rgba(0, 200, 255, 0.3)"/>
+                <circle cx="40" cy="40" r="6" fill="rgba(255, 255, 255, 0.6)"/>
+                <circle cx="50" cy="50" r="14" fill="#000"/>
+                <circle cx="50" cy="50" r="8" fill="#001a33"/>
+            </svg>
+            <h2 class="brand-title">CAM<span class="brand-gradient">.ERA</span></h2>
+        </div>
+        <div style="font-size: 1.1rem; color: var(--text-secondary); font-weight: 500; letter-spacing: 0.5px;">AI Crowd Monitoring System</div>
+    </div>
+    <h2>Create an Account</h2>
+    {% if error %}
+    <div class="error-msg">{{ error }}</div>
+    {% endif %}
+    <form action="/register" method="post">
+        <div>
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Choose a username" required>
+        </div>
+        <div>
+            <label>Email</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+        </div>
+        <div>
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Create a password" required>
+        </div>
+        <div>
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password" placeholder="Confirm your password" required>
+        </div>
+        <button type="submit">Register</button>
+    </form>
+    <p style="text-align: center; margin-top: 2rem; font-size: 0.95rem;">
+        Already have an account? <a href="/login" style="color: var(--accent); text-decoration: none; font-weight: 500;">Log In</a>
+    </p>
+</div>
+{% endblock %}
