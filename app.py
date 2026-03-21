@@ -21,6 +21,7 @@ app.secret_key = 'smart_crowd_secret_key'
 LOG_DELAY = 10  # Seconds
 
 camera = None
+camera_source = None
 
 current_people_count = 0
 current_crowd_level = "Safe"
@@ -46,10 +47,43 @@ def manage_video_storage():
         print("Video storage error:", e)
 
 def get_camera():
-    global camera
+    global camera, camera_source
+    if camera_source is None:
+        return None
     if camera is None or not camera.isOpened():
-        camera = cv2.VideoCapture(0)
+        camera = cv2.VideoCapture(camera_source)
     return camera
+
+@app.route('/set_camera', methods=['POST'])
+def set_camera():
+    global camera_source, camera
+    
+    cam_type = request.form.get('camera_type')
+    
+    if cam_type == "webcam":
+        camera_source = 0
+        if camera is not None:
+            camera.release()
+        camera = cv2.VideoCapture(camera_source)
+        return render_template("camera.html", success="Webcam connected successfully")
+        
+    elif cam_type == "cctv":
+        stream_url = request.form.get('stream_url')
+        if not stream_url or not stream_url.startswith("rtsp://"):
+            return render_template("camera.html", error="Invalid Stream URL")
+            
+        test_cam = cv2.VideoCapture(stream_url)
+        if not test_cam.isOpened():
+            return render_template("camera.html", error="Unable to connect to camera")
+        test_cam.release()
+        
+        camera_source = stream_url
+        if camera is not None:
+            camera.release()
+        camera = cv2.VideoCapture(camera_source)
+        return render_template("camera.html", success="Camera Connected Successfully ✅")
+        
+    return redirect('/camera')
 
 @app.route("/")
 def index():
@@ -112,10 +146,10 @@ def logout():
 
 def generate_frames(user_id):
     global camera, current_people_count, current_crowd_level, is_camera_active
-    global video_writer, record_start_time
+    global video_writer, record_start_time, camera_source
     
-    if camera is None or not camera.isOpened():
-        camera = cv2.VideoCapture(0)
+    if camera_source is not None and (camera is None or not camera.isOpened()):
+        camera = cv2.VideoCapture(camera_source)
         time.sleep(1) # Wait for camera to initialize
         
     last_log_time = 0
@@ -128,10 +162,21 @@ def generate_frames(user_id):
     
     try:
         while True:
+            if camera_source is None:
+                is_camera_active = False
+                blank = np.zeros((480, 640, 3), dtype=np.uint8)
+                cv2.putText(blank, "No Camera Selected", (150, 240), cv2.FONT_HERSHEY_SIMPLEX, 1, (255,255,255), 2)
+                _, buffer = cv2.imencode('.jpg', blank)
+                frame_bytes = buffer.tobytes()
+                yield (b'--frame\r\n'
+                       b'Content-Type: image/jpeg\r\n\r\n' + frame_bytes + b'\r\n')
+                time.sleep(0.5)
+                continue
+
             is_camera_active = True
             
             if camera is None or not camera.isOpened():
-                camera = cv2.VideoCapture(0)
+                camera = cv2.VideoCapture(camera_source)
                 time.sleep(1)
                 continue
                 
@@ -375,14 +420,16 @@ def videos_page():
     if 'user_id' not in session:
         return redirect(url_for("login"))
         
-    import glob
-    video_files = []
-    if os.path.exists('static/videos'):
-        video_paths = glob.glob('static/videos/alert_*.mp4')
-        video_paths.sort(reverse=True, key=os.path.getctime)
-        video_files = [os.path.basename(vp) for vp in video_paths]
-        
-    return render_template("videos.html", video_files=video_files)
+    import os
+    video_folder = os.path.join('static', 'videos')
+
+    if not os.path.exists(video_folder):
+        os.makedirs(video_folder)
+
+    video_files = [f for f in os.listdir(video_folder) if f.endswith('.mp4')]
+    video_files = sorted(video_files, reverse=True)
+
+    return render_template('videos.html', videos=video_files)
 
 @app.route("/delete_video/<filename>", methods=["POST"])
 def delete_video(filename):

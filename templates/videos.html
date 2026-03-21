@@ -36,11 +36,10 @@
     </div>
 
     <div style="background: rgba(0,0,0,0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 3rem; border: 1px solid rgba(255, 123, 114, 0.2);">
-        {% if video_files %}
+        {% if videos %}
         <div class="grid" style="grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
-            {% for video in video_files %}
-            <div class="card" style="padding: 1rem; text-align: center; display: block;">
-                <!-- Extract timestamp formatted visually: alert_2026_03_13_19_34_20.mp4 -->
+            {% for video in videos %}
+            <div class="video-card card" style="padding: 1rem; text-align: center; display: block;">
                 <div style="margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center;">
                     <span style="color: #ff7b72; font-size: 0.9rem; font-weight: bold;">▶ {{ video[6:10] }}-{{ video[11:13] }}-{{ video[14:16] }} {{ video[17:19] }}:{{ video[20:22] }}:{{ video[23:25] }}</span>
                     <form action="/delete_video/{{ video }}" method="post" style="margin: 0;">
@@ -48,20 +47,21 @@
                     </form>
                 </div>
                 
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">{{ video }}</p>
+                
                 <video width="100%" controls style="border-radius: 8px; border: 1px solid var(--border); margin-bottom: 0.5rem;">
-                    <source src="/static/videos/{{ video }}" type="video/mp4">
+                    <source src="{{ url_for('static', filename='videos/' + video) }}" type="video/mp4">
                     Your browser does not support the video tag.
                 </video>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
-                    <span style="font-size: 0.8rem; color: var(--text-secondary);">Video File: {{ video }}</span>
-                    <a href="{{ url_for('static', filename='videos/' + video) }}" download="{{ video }}" style="color: #58a6ff; text-decoration: none; font-size: 0.9rem;">Download Output</a>
+                <div style="display: flex; justify-content: flex-end; align-items: center; margin-top: 0.5rem;">
+                    <a href="{{ url_for('static', filename='videos/' + video) }}" download style="color: #58a6ff; text-decoration: none; font-size: 0.9rem; font-weight: bold;">Download</a>
                 </div>
             </div>
             {% endfor %}
         </div>
         <p style="text-align: center; margin-top: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">Note: The system automatically deletes older videos to maintain storage efficiency (Max 4 videos stored simultaneously).</p>
         {% else %}
-        <p style="color: #8b949e; text-align: center; margin: 0; padding: 2rem;">No alert videos recorded yet.</p>
+        <p style="color: #8b949e; text-align: center; margin: 0; padding: 2rem;">No alert videos available</p>
         {% endif %}
     </div>
 
